@@ -20,3 +20,14 @@ Waiting on approval: deploy and merge, see docs/runbooks/billing-go-live.md.
 
 Still open: admin PIN is written into public pages; 100-family cap counts only
 spots reserved through these functions and Apple.
+
+## Update: functions deployed (2026-12-23, approved by Keith)
+
+stripe-webhook v8, stripe-checkout v10, stripe-portal v5, stripe-secret-check v6.
+Unauthenticated probes: key check 410, webhook 400 (bad signature), checkout and
+portal 200 to OPTIONS and 401 without a token. No signed-in or Stripe flow run.
+
+Still to do: add `checkout.session.expired` in Stripe, merge the pages, one real
+sign-up then cancel and refund.
+
+Rollback: redeploy the previous source (checkout v9, webhook v7, portal v4).
