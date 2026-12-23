@@ -284,11 +284,11 @@
 <div id="paywall" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,15,28,0.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:24px;">
   <div style="background:#1a2535;border:1px solid rgba(192,57,43,0.2);border-radius:16px;padding:2.5rem 2rem;max-width:420px;width:100%;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,0.5);">
     <div style="font-size:2.5rem;margin-bottom:0.5rem;">🏆</div>
-    <h2 style="font-family:'Playfair Display',serif;color:#fff;font-size:1.6rem;margin-bottom:0.5rem;">Start Your Free Trial</h2>
+    <h2 style="font-family:'Playfair Display',serif;color:#fff;font-size:1.6rem;margin-bottom:0.5rem;">Finish Your Subscription</h2>
     <p style="color:#9aa5b4;font-size:0.9rem;line-height:1.6;margin-bottom:0.25rem;">HomeHuddle + AthleteHuddle + 5-Star Sports Media</p>
-    <p style="color:#d4a32e;font-size:0.85rem;font-weight:600;margin-bottom:1.5rem;">14 days free · then $4.99/mo*</p>
-    <button onclick="startTrial()" id="paywallBtn" style="width:100%;padding:14px;background:#d4a32e;color:#0a0f1c;font-size:1rem;font-weight:700;border:none;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;margin-bottom:0.75rem;">Start Free Trial →</button>
-    <p style="color:#6b7280;font-size:0.72rem;margin:0;">*First 150 families lock in $4.99 forever. No contracts. Cancel anytime.</p>
+    <p style="color:#d4a32e;font-size:0.85rem;font-weight:600;margin-bottom:1.5rem;">Founding Family: $4.99/mo*</p>
+    <button onclick="startTrial()" id="paywallBtn" style="width:100%;padding:14px;background:#d4a32e;color:#0a0f1c;font-size:1rem;font-weight:700;border:none;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;margin-bottom:0.75rem;">Continue to checkout →</button>
+    <p style="color:#6b7280;font-size:0.72rem;margin:0;">*First 100 families, billed today. After that $9.99/mo with a 14-day free trial. Cancel anytime.</p>
   </div>
 </div>
 
@@ -1521,11 +1521,14 @@ applySticky();
 async function checkSubscription(fId) {
   try {
     const { data, error } = await sb.from('subscriptions')
-      .select('status')
-      .eq('family_id', fId)
-      .in('status', ['active','trialing'])
-      .limit(1);
-    return !error && Array.isArray(data) && data.length > 0;
+      .select('status, current_period_end')
+      .eq('family_id', fId);
+    // Same rule as the server's recompute_entitlement: a late card or a cancelled
+    // plan with time left still has access.
+    return !error && Array.isArray(data) && data.some(function(s) {
+      return ['active','trialing','past_due'].includes(s.status)
+        || (s.status === 'canceled' && new Date(s.current_period_end) > new Date());
+    });
   } catch(e) { return false; }
 }
 
@@ -1545,15 +1548,28 @@ async function startTrial() {
       body: JSON.stringify({ family_id: familyId })
     });
     const data = await res.json();
-    if (data.url) { window.location.href = data.url; }
-    else { btn.textContent = 'Start Free Trial →'; btn.disabled = false; }
-  } catch(e) { btn.textContent = 'Start Free Trial →'; btn.disabled = false; }
+    if (data.url) { window.location.href = data.url; return; }
+    alert(data.error === 'Not allowed for this family'
+      ? 'Ask the person who set up your family to complete the subscription.'
+      : 'Checkout could not be opened. Please try again or email hello@venuewise.net.');
+  } catch(e) { alert('Checkout could not be opened. Please check your connection and try again.'); }
+  btn.textContent = 'Continue to checkout →'; btn.disabled = false;
+}
+
+// Stripe can return the family here a few seconds before the payment is recorded.
+async function waitForSubscription(fId) {
+  const tries = new URLSearchParams(location.search).get('checkout') === 'success' ? 10 : 1;
+  for (let i = 0; i < tries; i++) {
+    if (await checkSubscription(fId)) return true;
+    if (i < tries - 1) await new Promise(function(r) { setTimeout(r, 2000); });
+  }
+  return false;
 }
 
 resolveIdentity().then(function(ok) {
   if (!ok) return; // redirected to login, or no family found
   // Check subscription status before loading calendar
-  checkSubscription(familyId).then(function(hasAccess) {
+  waitForSubscription(familyId).then(function(hasAccess) {
     if (!hasAccess) { showPaywall(); return; }
     loadTheme();
   loadReminders();

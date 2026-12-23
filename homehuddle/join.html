@@ -151,14 +151,14 @@
   </div>
 
   <div id="form-wrap">
-    <div class="badge">✦ Free 14-day trial</div>
+    <div class="badge">✦ Founding Family pricing</div>
     <h1>Your family's schedule,<br><em>finally organized.</em></h1>
     <p class="sub">Sports, school, dance, religion — everything in one family calendar with real-time SMS alerts when anything changes.</p>
     <div class="perks">
       <div class="perk"><div class="perk-icon">📲</div><span>SMS alerts</span></div>
       <div class="perk"><div class="perk-icon">📅</div><span>Auto-sync</span></div>
       <div class="perk"><div class="perk-icon">👨‍👩‍👧</div><span>Family sharing</span></div>
-      <div class="perk"><div class="perk-icon">14</div><span>Day free trial</span></div>
+      <div class="perk"><div class="perk-icon">100</div><span>Founding spots</span></div>
     </div>
 
     <div class="steps" id="stepsBar">
@@ -192,7 +192,7 @@
       </p>
       <div class="error-msg" id="err1"></div>
       <div class="btn-nav"><button class="btn-primary" onclick="nextStep(1)">Continue → Add Family Members</button></div>
-      <p class="legal">Free for 14 days, then $4.99/month. Cancel anytime. First 150 families lock in at $4.99 forever.</p>
+      <p class="legal">$4.99/month for the first 100 families, billed today (no trial). After that, $9.99/month with a 14-day free trial. Cancel anytime.</p>
     </div>
 
     <!-- STEP 2 -->
@@ -243,7 +243,7 @@
           <button class="btn-primary" id="verifyBtn" onclick="finishSignup()" style="width:100%;">Verify &amp; Create Calendar</button>
         </div>
       </div>
-      <p class="legal">Free for 14 days, then $4.99/month. Cancel anytime. First 150 families lock in at $4.99 forever.<br>
+      <p class="legal">$4.99/month for the first 100 families, billed today (no trial). After that, $9.99/month with a 14-day free trial. Cancel anytime.<br>
         <a href="https://venuewise.net">venuewise.net</a> · <a href="https://venuewise.net/homehuddle-privacy.html">Privacy</a> · <a href="https://venuewise.net/homehuddle-terms.html">Terms</a></p>
     </div>
   </div>
@@ -610,7 +610,7 @@ async function finishSignup() {
     try { fetch(SURL + '/functions/v1/sync-schedules', { method:'POST', headers:{ 'Content-Type':'application/json', 'apikey':SKEY }, body: JSON.stringify({ email: signupPayload.family.email }) }); } catch(e) {}
 
     // 4. Kick off Stripe checkout
-    vbtn.textContent = 'Starting your free trial…';
+    vbtn.textContent = 'Opening secure checkout…';
     const { data: { session } } = await sb.auth.getSession();
     const checkoutRes = await fetch(SURL + '/functions/v1/stripe-checkout', {
       method: 'POST',
