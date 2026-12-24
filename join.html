@@ -644,7 +644,7 @@ async function finishSignup() {
 
     // 3. Fire-and-forget welcome + sync
     try { await fetch(SURL + '/functions/v1/send-welcome', { method:'POST', headers:{ 'Content-Type':'application/json', 'apikey':SKEY }, body: JSON.stringify({ email: signupPayload.family.email, family_name: signupPayload.family.name, kid_names: signupPayload.players.map(function(p){ return p.name; }), pin: createdPin }) }); } catch(e) {}
-    try { fetch(SURL + '/functions/v1/sync-schedules', { method:'POST', headers:{ 'Content-Type':'application/json', 'apikey':SKEY }, body: JSON.stringify({ email: signupPayload.family.email }) }); } catch(e) {}
+    try { const { data: auth } = await sb.auth.getSession(); fetch(SURL + '/functions/v1/sync-schedules', { method:'POST', headers:{ 'Content-Type':'application/json', 'apikey':SKEY, 'Authorization':'Bearer ' + ((auth && auth.session && auth.session.access_token) || SKEY) }, body: JSON.stringify({ email: signupPayload.family.email }) }); } catch(e) {}
 
     // 4. Kick off Stripe checkout
     vbtn.textContent = 'Starting your free trial…';

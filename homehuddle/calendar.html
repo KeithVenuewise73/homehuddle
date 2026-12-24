@@ -580,9 +580,12 @@ async function manualSync() {
   btn.disabled = true;
   setSync('spin', 'Syncing...');
   try {
+    // A signed-in parent refreshes their own feeds; otherwise the 30-minute sync covers it.
+    const { data: auth } = await sb.auth.getSession();
+    const token = (auth && auth.session && auth.session.access_token) || SKEY;
     await fetch(SURL + '/functions/v1/sync-schedules', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': SKEY, 'Authorization': 'Bearer ' + SKEY },
+      headers: { 'Content-Type': 'application/json', 'apikey': SKEY, 'Authorization': 'Bearer ' + token },
       body: JSON.stringify({ email: familyEmail || null })
     });
   } catch(e) {}
