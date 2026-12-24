@@ -579,22 +579,24 @@ async function manualSync() {
   const btn = document.getElementById('syncBtn');
   btn.disabled = true;
   setSync('spin', 'Syncing...');
+  let synced = false;
   try {
     // A signed-in parent refreshes their own feeds; otherwise the 30-minute sync covers it.
     const { data: auth } = await sb.auth.getSession();
     const token = (auth && auth.session && auth.session.access_token) || SKEY;
-    await fetch(SURL + '/functions/v1/sync-schedules', {
+    const res = await fetch(SURL + '/functions/v1/sync-schedules', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'apikey': SKEY, 'Authorization': 'Bearer ' + token },
       body: JSON.stringify({ email: familyEmail || null })
     });
+    synced = res.ok;
   } catch(e) {}
   setTimeout(async function() {
     // Clear only sports events, keep manual events during sync
     allEvents = allEvents.filter(function(e){ return e.isManual; });
     await loadEvents(false);
-    setSync('ok', 'Synced');
-    showToast('Schedule synced — ' + allEvents.length + ' events loaded');
+    setSync('ok', synced ? 'Synced' : 'Reloaded');
+    showToast((synced ? 'Schedule synced — ' : 'Schedule reloaded — ') + allEvents.length + ' events loaded');
     btn.disabled = false;
     isSyncing = false;
   }, 3000);
