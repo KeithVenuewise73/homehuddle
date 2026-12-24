@@ -130,7 +130,7 @@
         <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email"/>
       </div>
       <button class="btn btn-primary btn-full" onclick="submitEmail()">Continue →</button>
-      <p style="font-size:12px;color:var(--gray-400);margin-top:1rem">No account? <a href="/join.html" style="color:var(--green)">Sign up free →</a></p>
+      <p style="font-size:12px;color:var(--gray-400);margin-top:1rem">No account? <a href="/join.html" style="color:var(--green)">Join HomeHuddle →</a></p>
     </div>
     <div class="login-step" id="step-pin">
       <div style="font-size:2rem;margin-bottom:1rem">🔐</div>
@@ -336,7 +336,7 @@ async function submitEmail() {
   hideErr('email-error');
   try {
     const feeds = await sbFetch('feeds?email=eq.'+encodeURIComponent(email)+'&select=*&limit=20');
-    if (!feeds.length) return showErr('email-error','No account found. <a href="/join.html" style="color:var(--red)">Sign up free →</a>');
+    if (!feeds.length) return showErr('email-error','No account found. <a href="/join.html" style="color:var(--red)">Join HomeHuddle →</a>');
     currentEmail = email; currentFeeds = feeds;
     const hasPIN = feeds[0].pin && feeds[0].pin.trim().length >= 4;
     if (hasPIN) {
