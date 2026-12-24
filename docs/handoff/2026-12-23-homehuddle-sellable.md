@@ -31,3 +31,8 @@ Still to do: add `checkout.session.expired` in Stripe, merge the pages, one real
 sign-up then cancel and refund.
 
 Rollback: redeploy the previous source (checkout v9, webhook v7, portal v4).
+
+## Update: main merged in (2026-12-24)
+
+One conflict, in the old /join.html (kept the redirect). 32 billing and unit tests pass on the merged branch.
+**Admin PIN:** #5, since merged to main, moves admin sign-in to a server-side check. I have not verified it is deployed, or that the old PIN is gone from every page.
