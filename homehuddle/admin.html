@@ -584,8 +584,8 @@ async function triggerSync() {
 // ── PUSH TEST ─────────────────────────────────────────────
 async function testPush(email, name) {
   try {
-    await adminApi('testPush', { email: email });
-    showToast('Test push sent to ' + name);
+    const data = await adminApi('testPush', { email: email });
+    showToast(data.sent > 0 ? 'Test push sent to ' + name : 'No test push was delivered to ' + name);
   } catch(e) { showToast('Push error: ' + e.message); }
 }
 
